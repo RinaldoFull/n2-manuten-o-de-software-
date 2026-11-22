@@ -1,6 +1,6 @@
 # TechSolutions - Pratica integradora DevOps
 
-Integrantes: _INTEGRANTE 1_ e _INTEGRANTE 2_
+Integrantes: Maria Heloysa Cunha e Rinaldo Pereira
 
 ## Configuracao local
 ```bash
