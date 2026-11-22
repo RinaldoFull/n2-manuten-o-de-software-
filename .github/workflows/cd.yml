@@ -14,13 +14,12 @@ on:
         description: "Somente promover-prod: versao do digest (ex.: 2.0.0)"
         required: false
 
-env:
-  IMAGEM: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/techsolutions
-
 jobs:
   build-publica:
     if: inputs.acao == 'build-hml'
     runs-on: ubuntu-latest
+    env:
+      IMAGEM: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/techsolutions
     outputs:
       digest: ${{ steps.push.outputs.digest }}
       versao: ${{ steps.v.outputs.versao }}
@@ -46,6 +45,8 @@ jobs:
     needs: build-publica
     runs-on: [self-hosted, cd-lab]
     environment: hml
+    env:
+      IMAGEM: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/techsolutions
     steps:
       - uses: actions/checkout@v4
       - run: bash scripts/deploy.sh hml "$IMAGEM@${{ needs.build-publica.outputs.digest }}" "${{ needs.build-publica.outputs.versao }}"
@@ -54,6 +55,8 @@ jobs:
     if: inputs.acao == 'promover-prod'
     runs-on: [self-hosted, cd-lab]
     environment: prod   # configure revisores obrigatorios neste ambiente
+    env:
+      IMAGEM: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/techsolutions
     steps:
       - uses: actions/checkout@v4
       - name: Promover digest aprovado (sem rebuild)

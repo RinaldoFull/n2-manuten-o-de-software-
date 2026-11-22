@@ -26,7 +26,7 @@ docker push "$IMAGEM_AULA:$VERSAO"
 bash scripts/deploy.sh hml  "$IMAGEM_AULA@sha256:..." 2.0.0   # :8090
 bash scripts/deploy.sh prod "$IMAGEM_AULA@sha256:..." 2.0.0   # :8092
 ```
-`deploy.sh` valida o marcador de versao e faz rollback para o ultimo digest aceito se falhar.
+`deploy.sh` valida o marcador de versao e faz rollback para o ultimo digest aceito se falhar (estado em `~/.techsolutions-deploy-state`, fora do repo).
 
 ## CD
 Secrets `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN`; ambientes `hml`/`prod`; runner com label `cd-lab` (sem sudo).

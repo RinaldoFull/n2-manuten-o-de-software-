@@ -6,8 +6,9 @@ AMB="${1:?uso: $0 hml|prod REF VERSAO}"; REF="${2:?}"; VERSAO="${3:?}"
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 case "$AMB" in hml) PORTA=8090;; prod) PORTA=8092;; *) echo "ambiente invalido"; exit 2;; esac
 PROJ="techsolutions-$AMB"
-ESTADO="$RAIZ/.deploy-state/$AMB.env"
-mkdir -p "$RAIZ/.deploy-state"
+DIR_ESTADO="${DEPLOY_STATE_DIR:-$HOME/.techsolutions-deploy-state}"  # fora do repo: o checkout do runner apaga arquivos ignorados
+ESTADO="$DIR_ESTADO/$AMB.env"
+mkdir -p "$DIR_ESTADO"
 
 subir() { # ref versao
   IMAGE_REF="$1" APP_VERSION="$2" HOST_PORT="$PORTA" \
