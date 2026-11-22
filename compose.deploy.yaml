@@ -1,0 +1,11 @@
+# HML/PROD: consome imagem publicada (por digest), sem build.
+# Uso: IMAGE_REF=docker.io/ns/techsolutions@sha256:... HOST_PORT=8090 \
+#      docker compose -p techsolutions-hml -f compose.deploy.yaml up -d
+services:
+  app:
+    image: ${IMAGE_REF:?defina IMAGE_REF}
+    ports:
+      - "127.0.0.1:${HOST_PORT:?defina HOST_PORT}:80"
+    labels:
+      br.techsolutions.version: "${APP_VERSION:-desconhecida}"
+    restart: unless-stopped

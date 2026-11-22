@@ -1,0 +1,60 @@
+name: CD
+on:
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: "build-hml = testa, constroi, publica e implanta em HML; promover-prod = promove digest ja aprovado"
+        type: choice
+        options: [build-hml, promover-prod]
+        default: build-hml
+      digest:
+        description: "Somente promover-prod: digest aprovado em HML (sha256:...)"
+        required: false
+      versao:
+        description: "Somente promover-prod: versao do digest (ex.: 2.0.0)"
+        required: false
+
+env:
+  IMAGEM: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/techsolutions
+
+jobs:
+  build-publica:
+    if: inputs.acao == 'build-hml'
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+      versao: ${{ steps.v.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "versao=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+      - run: python3 -m unittest discover -s tests -v
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - run: docker build -t "$IMAGEM:${{ steps.v.outputs.versao }}" .
+      - run: bash scripts/testar_imagem.sh "$IMAGEM:${{ steps.v.outputs.versao }}"
+      - id: push
+        run: |
+          docker push "$IMAGEM:${{ steps.v.outputs.versao }}"
+          D="$(docker image inspect "$IMAGEM:${{ steps.v.outputs.versao }}" --format '{{index .RepoDigests 0}}' | cut -d@ -f2)"
+          echo "digest=$D" >> "$GITHUB_OUTPUT"
+          echo "Digest publicado: $D" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-hml:
+    needs: build-publica
+    runs-on: [self-hosted, cd-lab]
+    environment: hml
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/deploy.sh hml "$IMAGEM@${{ needs.build-publica.outputs.digest }}" "${{ needs.build-publica.outputs.versao }}"
+
+  promover-prod:
+    if: inputs.acao == 'promover-prod'
+    runs-on: [self-hosted, cd-lab]
+    environment: prod   # configure revisores obrigatorios neste ambiente
+    steps:
+      - uses: actions/checkout@v4
+      - name: Promover digest aprovado (sem rebuild)
+        run: bash scripts/deploy.sh prod "$IMAGEM@${{ inputs.digest }}" "${{ inputs.versao }}"

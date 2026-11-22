@@ -1,0 +1,10 @@
+.git
+.github
+.env
+secrets/
+backups/
+.deploy-state/
+tests/
+scripts/
+monitor/
+*.sql

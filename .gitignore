@@ -1,0 +1,7 @@
+.env
+secrets/
+backups/
+.deploy-state/
+__pycache__/
+*.pyc
+*.sql

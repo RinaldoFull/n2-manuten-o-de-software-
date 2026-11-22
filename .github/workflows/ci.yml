@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes
+        run: python3 -m unittest discover -s tests -v
+      - name: Validar Compose (com segredos ficticios)
+        run: |
+          cp .env.example .env
+          mkdir -p secrets
+          echo ci > secrets/mysql_root.txt
+          echo ci > secrets/mysql_password.txt
+          docker compose -p techsolutions-dev config -q
+          docker compose -f compose.deploy.yaml config -q
+        env:
+          IMAGE_REF: nginx:alpine
+          HOST_PORT: "8090"
+      - name: Build
+        run: docker build -t techsolutions:ci .
+      - name: Smoke test HTTP
+        run: bash scripts/testar_imagem.sh techsolutions:ci

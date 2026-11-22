@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Desafio (sonda HTTP de HML com Blackbox Exporter): metrica probe_success,
+  # limiar probe_success == 0, duracao 2m, acao: investigar logs/ps e rollback.
