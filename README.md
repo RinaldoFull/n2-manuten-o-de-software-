@@ -1,6 +1,6 @@
 # TechSolutions - Pratica integradora DevOps
 
-Integrantes: Maria Heloysa Cunha e Rinaldo Pereira
+Integrantes: Maria Heloysa Cunha e Rinaldo Pereira de Andrade Junior
 
 ## Configuracao local
 ```bash
